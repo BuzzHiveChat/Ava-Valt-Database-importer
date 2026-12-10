@@ -87,3 +87,8 @@ test('a rate-limited provider is paused across later queries instead of retried'
  assert.equal(next.health[0].state,'cooldown');
  assert.match(next.notes.join(' '),/temporarily paused/);
 });
+
+test('default pending queue includes all 1000 loaded unknown avatars',()=>{
+ const list=Array.from({length:1000},(_,i)=>({id:id(i),platforms:[]}));
+ assert.equal(pendingPlatformChecks(list).length,1000);
+});
