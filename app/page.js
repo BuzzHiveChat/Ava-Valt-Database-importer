@@ -2,7 +2,8 @@
 import {useEffect,useRef,useState} from "react";
 import {runSelectedPlatformChecks} from "../lib/manualPlatformChecks.mjs";
 import {reportedPlatforms,platformReviewCounts,pendingPlatformChecks,knownPlatformAvatars,applyPlatformCheckResults,filterAvatarCards} from "../lib/searchPlatformReview.mjs";
-const PROVIDER_INFO={avtrDB:"Disabled in this installation",AvtrZip:"Public avatar index",CuteDB:"PC / Quest / iOS codes",PAW:"Community catalog",VRCWB:"WorldBalancer catalog",NSVR:"Public v1 search API",AviSeek:"Platform-rich public catalog",VRCNDb:"New · VRCNext public index",VRCove:"New · Public avatar search"};
+const PROVIDER_INFO={CuteDB:"Legacy VRCX search",CuteNative:"Native API · PC / Quest / iOS codes",PAW:"Community catalog · metadata varies",VRCWB:"WorldBalancer · metadata varies",NSVR:"Public v1 search API",NSVRWorld:"Optional world-format API · test first",AviSeek:"Platform-rich public catalog"};
+const PLATFORM_FIRST=["AviSeek","CuteNative"];
 const HEALTH_LABEL={working:"Responding",unavailable:"Unavailable",blocked:"Access blocked",'rate-limited':"Rate limited",cooldown:"Cooling down"};
 export default function Home(){
   const [autoState,setAutoState]=useState(null); const [me,setMe]=useState(null);
@@ -23,7 +24,7 @@ export default function Home(){
  const [manualProviders,setManualProviders]=useState(null);
  const providerOptions=autoState?.providerEnabled||{};
  const enabledProviders=Object.keys(providerOptions).filter(name=>providerOptions[name]);
- const selectedProviders=manualProviders===null?enabledProviders:manualProviders.filter(name=>providerOptions[name]);
+ const selectedProviders=manualProviders===null?(enabledProviders.some(name=>PLATFORM_FIRST.includes(name))?enabledProviders.filter(name=>PLATFORM_FIRST.includes(name)):enabledProviders):manualProviders.filter(name=>providerOptions[name]);
  const [stats,setStats]=useState(null),[q,setQ]=useState(""),[platformFilter,setPlatformFilter]=useState("All"),[mode,setMode]=useState("latest"),[results,setResults]=useState([]),[selected,setSelected]=useState({}),[status,setStatus]=useState("Ready.");
  const [resultLimit,setResultLimit]=useState(500),[pageIndex,setPageIndex]=useState(0),[searchSummary,setSearchSummary]=useState(null),[sourceFilter,setSourceFilter]=useState("All");
  const [checkingPlatforms,setCheckingPlatforms]=useState(false),[checkProgress,setCheckProgress]=useState(null);
@@ -196,8 +197,9 @@ export default function Home(){
  </section>}
  <div className="card">
   <div className="searchCardHeading"><div><span className="eyebrow">SOURCE MANAGER</span><h2>Avatar providers</h2></div><span className="sourceCounter">{selectedProviders.length} of {enabledProviders.length} enabled selected</span></div>
-  <p className="muted">Choose public avatar catalogs for this search. New VRCNDb and VRCove integrations are opt-in. Enable them in <a href="/auto-import">Auto Import Settings</a>. Selection here affects this manual search only.</p>
+  <p className="muted">Search starts with platform-rich API modes. Additional sources can be enabled in <a href="/auto-import">Auto Import Settings</a>. Selection here affects this manual search only.</p>
   <div className="row" style={{marginBottom:10}}>
+   <button type="button" className="secondary" onClick={()=>setManualProviders(enabledProviders.filter(name=>PLATFORM_FIRST.includes(name)))}>PLATFORM-FIRST SOURCES</button>
    <button type="button" className="secondary" onClick={()=>setManualProviders(enabledProviders)}>SELECT ALL ENABLED</button>
    <button type="button" className="secondary" disabled={!providerOptions.AviSeek} onClick={()=>setManualProviders(["AviSeek"])}>AVISEEK ONLY</button>
    <button type="button" className="secondary" onClick={()=>setManualProviders([])}>CLEAR PROVIDERS</button>
@@ -212,8 +214,8 @@ export default function Home(){
  <div className="card"><h2>More avatar platform websites</h2>
   <p className="muted">Browse PC, Quest / Android and iOS evidence on these public websites. Open the original catalogs to review source records directly.</p>
   <div className="row"><a className="button secondary" href="https://aviseek.vrchatlegends.com/" target="_blank" rel="noreferrer">OPEN AVISEEK ↗</a>
-  <a className="button secondary" href="https://db.vrcnext.com/" target="_blank" rel="noreferrer">OPEN VRCNDB ↗</a>
-  <a className="button secondary" href="https://vrcavatarsearch.nekosunevr.co.uk/" target="_blank" rel="noreferrer">OPEN NEKOSUNEVR ↗</a><a className="button secondary" href="https://vrcove.st/" target="_blank" rel="noreferrer">OPEN VRCOVE ↗</a></div>
+  <a className="button secondary" href="https://avtr.icu/docs" target="_blank" rel="noreferrer">CUTE AVATAR API ↗</a>
+  <a className="button secondary" href="https://vrcavatarsearch.nekosunevr.co.uk/" target="_blank" rel="noreferrer">OPEN NEKOSUNEVR ↗</a></div>
   <p className="muted">AviSeek catalog data provided by <a target="_blank" rel="noreferrer" href="https://aviseek.vrchatlegends.com/">AviSeek / VRChat Legends</a>. Only reported build platforms are imported; missing platforms are not guessed.</p>
  </div>
  <div className="card searchCard"><div className="searchCardHeading"><div><h2>Smart Avatar Search</h2><p className="muted">Find public avatars across selected sources. Results with platform evidence are prioritised, and duplicates are merged by avatar ID.</p></div><span className="searchSafety">{searchSummary?.traffic?.shared?"Shared API protection":"Capped API requests"}</span></div>

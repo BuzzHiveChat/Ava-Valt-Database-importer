@@ -61,7 +61,7 @@ export default function Quarantine(){
    setDraft({...draft,[a.id]:j.platforms});
    setMsg(`AviSeek found: ${j.platforms.join(" + ")}. I ticked those platform boxes for you — review them, then VERIFY & ADD.`);
   }else{
-   setMsg(`${j.reason||"AviSeek returned no verified platform metadata for that avatar ID. Check AviSeek or VRCNDb manually."}`);
+   setMsg(`${j.reason||"AviSeek returned no verified platform metadata for that avatar ID. Check AviSeek or Cute Avatar Search manually."}`);
   }
  }
 
@@ -107,7 +107,7 @@ export default function Quarantine(){
   <section className="card">
    <div className="eyebrow">AUTOMATIC REPAIR</div>
    <h2 style={{marginTop:6}}>Auto Quarantine Repair</h2>
-   <p className="muted">Vercel automatically retries quarantined avatars. NekoSuneVR exact-ID platform data is checked first, then AviSeek, AvtrZip, CuteDB and the other enabled metadata providers. The VRChat API is disabled by default and is only an optional final fallback. Verified avatars are restored to the live database. Checked-but-unresolved avatars move to Platform Needs Review; avatars not checked yet remain quarantined.</p>
+   <p className="muted">Vercel automatically retries quarantined avatars. NekoSuneVR exact-ID platform data is checked first, then AviSeek, CuteDB and the other enabled metadata providers. The VRChat API is disabled by default and is only an optional final fallback. Verified avatars are restored to the live database. Checked-but-unresolved avatars move to Platform Needs Review; avatars not checked yet remain quarantined.</p>
    {settings&&<>
     <label style={{display:"block",marginBottom:12}}>
      <input type="checkbox" checked={settings.autoQuarantineRepair!==false} onChange={e=>saveAuto({autoQuarantineRepair:e.target.checked})}/> Automatic quarantine repair

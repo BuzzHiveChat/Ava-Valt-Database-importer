@@ -133,7 +133,7 @@ export default function PlatformReview(){
       <button disabled={busy} className="secondary" onClick={()=>lookup(a,"NekoSuneVR")}>LOOK UP NEKOSUNEVR</button>
       <button disabled={busy} className="secondary" onClick={()=>lookup(a,"AviSeek")}>LOOK UP AVISEEK</button>
       <a className="button secondary" href={`https://aviseek.vrchatlegends.com/avatar/${encodeURIComponent(a.id)}`} target="_blank" rel="noreferrer">OPEN AVISEEK ↗</a>
-      <a className="button secondary" href="https://db.vrcnext.com/" target="_blank" rel="noreferrer">OPEN VRCNDB ↗</a>
+      <a className="button secondary" href="https://avtr.icu/docs" target="_blank" rel="noreferrer">CUTE AVATAR API ↗</a>
       <button disabled={busy||!selected.length} onClick={()=>act(a,"verify")}>VERIFY & ADD</button>
       <button disabled={busy} className="danger" onClick={()=>act(a,"dismiss")}>REMOVE FROM REVIEW</button>
      </div>
