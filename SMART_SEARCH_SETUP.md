@@ -8,17 +8,17 @@ and rate-limit handling while retaining the existing GitHub import workflow.
 - Search still queries the import providers enabled in Settings.
 - Matching avatar IDs from different results share their existing confirmed
   PC / Android (Quest) / iOS platform data. No extra requests for this merge.
-- **Show confirmed platforms only** is ON initially. This *does not delete*
-  avatars without platform metadata. Untick it (or use SHOW UNCONFIRMED) to
+- **Show confirmed platforms only** is OFF initially. This *does not delete*
+  avatars without platform metadata. Leave it unticked (or use SHOW UNCONFIRMED) to
   see every loaded result. Unknowns are clearly marked, not guessed.
 - **Auto-check missing platforms** is ON initially, but outbound checks are
   *automatically blocked* until the owner has enabled shared Redis protection.
-- When enabled, Run Search finds avatars first and then checks up to 50
-  unknown IDs via AviSeek's documented batch endpoint, 10 IDs per request,
-  with a minimum 30s delay between batches. Use STOP CHECKING to cancel.
-- The regular **CHECK SELECTED PLATFORMS** button can be clicked when unknown
-  IDs are selected. It displays setup guidance rather than silently doing
-  nothing when Safe Mode is disabled.
+- When enabled, Run Search finds avatars first and then checks up to 1000
+  unknown IDs via AviSeek's documented batch endpoint, 100 IDs per request,
+  with a 10s delay after uncached batches. Cached batches skip that delay. Use STOP CHECKING to cancel.
+- **CHECK ALL MISSING** checks all remaining untested IDs without selection.
+  **CHECK SELECTED PLATFORMS** checks a subset. Both require the owner
+  and the configured safety controls.
 - Unknown avatar platforms may remain unknown even after lookup. Providers
   cannot verify every avatar; marking every result PC/Quest/iOS would be
   misleading. The GitHub import still applies its existing review rules.
@@ -74,7 +74,7 @@ by deploying this frontend update.
 
 ## Verification
 
-Run `npm test` (51 mock-based tests on this delivery).
+Run `npm test`.
 We also ran a syntax parser over the modified page and server modules.
 These do not replace a real Vercel deployment or a live provider check.
 
