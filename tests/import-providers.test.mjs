@@ -52,10 +52,10 @@ test('no enabled providers means no requests, never silently search all',async()
 test('unknown first provider does not mask AviSeek platform evidence for same ID',async()=>{
  const old=globalThis.fetch;
  try{
-  globalThis.fetch=async url=>String(url).includes('vrcx.avtr.zip')
+  globalThis.fetch=async url=>String(url).includes('paw-api')
    ?json([{id:ID,name:'Example',platforms:[]}])
    :json({avatars:[{id:ID,name:'Example',platforms:['pc','quest']} ]});
-  const r=await searchProviders({query:'Example',providers:['AvtrZip','AviSeek'],limit:5});
+  const r=await searchProviders({query:'Example',providers:['PAW','AviSeek'],limit:5});
   assert.equal(r.avatars.length,1);
   assert.deepEqual(r.avatars[0].platforms,['PC','Android']);
   assert.equal(r.avatars[0].metadataProvider,'AviSeek');
@@ -92,13 +92,15 @@ test('existing saved settings drop retired providers and enable the replacement'
  try{
   globalThis.fetch=async url=>{
    assert.match(String(url),/api\.github\.com/);
-   const saved={providerEnabled:{AvtrZip:true,KitsuneDB:true,VRCDB:true,AviSeek:true},lastHealth:[{provider:'KitsuneDB',state:'working'},{provider:'AviSeek',state:'working'}]};
+   const saved={providerEnabled:{avtrDB:true,AvtrZip:true,VRCove:true,VRCNDb:true,KitsuneDB:true,VRCDB:true,AviSeek:true},lastHealth:[{provider:'KitsuneDB',state:'working'},{provider:'AviSeek',state:'working'}]};
    return json({content:Buffer.from(JSON.stringify(saved)).toString('base64'),sha:'abc'});
   };
   // The repository context may be absent; default settings still never expose retired entries.
   const r=await getSettings();
   assert.equal('KitsuneDB' in r.providerEnabled,false);
   assert.equal('VRCDB' in r.providerEnabled,false);
+  for(const name of ['avtrDB','AvtrZip','VRCove','VRCNDb'])assert.equal(name in r.providerEnabled,false);
+  assert.equal(r.providerEnabled.CuteNative,true);
   assert.equal(r.providerEnabled.AviSeek,true);
   assert.equal(r.lastHealth.some(x=>/KitsuneDB/i.test(x.provider)),false);
  }finally{globalThis.fetch=old;if(token===undefined)delete process.env.GITHUB_TOKEN;else process.env.GITHUB_TOKEN=token;}

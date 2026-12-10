@@ -1,3 +1,5 @@
+> Historical notes: the December provider update supersedes provider names and endpoints below. See [PROVIDER_UPDATE.md](PROVIDER_UPDATE.md).
+
 # Ava-Valt relaunch — importer update
 
 ## Deploy

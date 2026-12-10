@@ -1,3 +1,5 @@
+> Historical notes: the December provider update supersedes provider names and endpoints below. See [PROVIDER_UPDATE.md](PROVIDER_UPDATE.md).
+
 # Ava-Valt — API-friendly platform checking (October 2026)
 
 This replaces the potentially high-traffic "check every selected avatar" feature.

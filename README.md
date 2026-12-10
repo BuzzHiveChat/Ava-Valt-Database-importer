@@ -1,3 +1,5 @@
+> **December 2026 provider update:** Read [PROVIDER_UPDATE.md](PROVIDER_UPDATE.md) first. This supersedes older provider lists and setup instructions.
+
 > **October 2026 API safety update:** The manual bulk platform checker is now **OFF by default**, owner-only, and requires shared Redis throttling before activation. See [SAFE_API_TRAFFIC_SETUP.md](SAFE_API_TRAFFIC_SETUP.md). The public provider SEARCH and AUTO IMPORT routes have separate traffic considerations.
 
 > **18 October 2026:** Fixes for 120-result cap, provider mixing, PAW/AviSeek platform previews, and cramped avatar cards. See [AVATAR_RESULTS_FIX_OCT_2026.md](AVATAR_RESULTS_FIX_OCT_2026.md).
@@ -7,7 +9,7 @@
 ## What changed
 - Next.js patched to `^16.0.10`.
 - Removed deprecated no-op middleware.
-- Added current avtrDB V3 provider.
+- Removed four retired providers from active configuration.
 - Standardized VRCX-style provider requests to `?search=...&n=...`.
 - Provider health now reports working / blocked / rate-limited / unavailable.
 - Explicit blocks are skipped; this project does not evade bans, access controls, or rate limits.
@@ -59,11 +61,7 @@ successful searches for at least 60 seconds, and maps explicit `PC`, `Quest`
 credits [AviSeek / VRChat Legends](https://aviseek.vrchatlegends.com/).
 Its public API rules: https://aviseek.vrchatlegends.com/docs/.
 
-**VRCNDb** (https://db.vrcnext.com/) supports visible PC / Quest / iOS
-filters; it is linked from the importer and Needs Review page for manual
-checking. Its API format was not verified, so it has *not* been wired to
-unverified automatic URLs. **NekoSuneVR** remains available for search and
-exact-ID checks. There are no changes to the GitHub write-back workflow.
+**CuteNative** uses the documented native Cute Avatar Search API routes; its platform codes are normalized. **NSVRWorld** is an optional additional NekoSuneVR world-format search route, disabled until tested. Both are alternate API modes of existing catalogs, not separate databases. No live coverage is guaranteed. The GitHub write-back workflow remains unchanged.
 
 To test a single source, choose **AVISEEK ONLY** in the import panel. On the
 Needs Review page, choose **LOOK UP AVISEEK** for a single exact `avtr_` ID

@@ -5,13 +5,27 @@ import {platformSetFromAny} from '../lib/platforms.js';
 import {searchAviSeek} from '../lib/aviseek.js';
 const id=n=>`avtr_00000000-0000-0000-0000-${String(n).padStart(12,'0')}`;
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers});
-test('new optional providers use separate public endpoints and normalise results',async()=>{
+test('removed providers never trigger API requests',async()=>{
+ const original=globalThis.fetch;try{globalThis.fetch=async()=>{throw Error('unexpected request')};
+  const removed=['avtrDB','AvtrZip','VRCove','VRCNDb'];
+  const r=await searchProviders({query:'dog',providers:removed,limit:10});
+  assert.deepEqual(r.avatars,[]);assert.deepEqual(r.health,[]);assert.ok(removed.every(x=>!providerNames().includes(x)));
+ }finally{globalThis.fetch=original;}
+});
+test('native Cute API and optional NekoSune world format use documented endpoints and explicit platform fields',async()=>{
  const original=globalThis.fetch,urls=[];
- try{globalThis.fetch=async url=>{urls.push(String(url));return json([{id:id(urls.length),releaseStatus:'public',platforms:['PC']}]);};
-  const r=await searchProviders({query:'dog',providers:['VRCNDb','VRCove'],limit:10});
-  assert.deepEqual(urls.map(x=>new URL(x).origin),['https://db.vrcnext.com','https://vrcove.st']);
-  assert.equal(r.avatars.length,2);assert.equal(r.health[0].confirmed,1);
-  assert.ok(providerNames().includes('VRCove'));
+ try{globalThis.fetch=async url=>{urls.push(new URL(url));return json([{id:id(urls.length),releaseStatus:'public',platform:'wai'}]);};
+  const r=await searchProviders({query:'dog',providers:['CuteNative','NSVRWorld'],limit:10});
+  assert.deepEqual(urls.map(x=>x.pathname),['/search','/vrchat_world_search']);
+  assert.equal(urls[0].searchParams.get('q'),'dog');assert.equal(urls[1].searchParams.get('search'),'dog');
+  assert.equal(r.avatars.length,2);assert.deepEqual(r.avatars[0].platforms,['PC','Android','iOS']);
+ }finally{globalThis.fetch=original;}
+});
+test('native Cute browse uses latest and random routes and never invents missing platforms',async()=>{
+ const original=globalThis.fetch,urls=[];
+ try{globalThis.fetch=async url=>{urls.push(new URL(url));return json([{id:id(1),platform:'unknown'}]);};
+  for(const mode of ['latest','random']){const r=await searchProviders({mode,providers:['CuteNative'],limit:10});assert.equal(r.health[0].confirmed,0);}
+  assert.deepEqual(urls.map(x=>x.pathname),['/latest','/random']);
  }finally{globalThis.fetch=original;}
 });
 test('confirmed results survive latest search truncation even with older timestamps',async()=>{
