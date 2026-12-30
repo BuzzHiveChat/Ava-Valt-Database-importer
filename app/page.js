@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import {runSelectedPlatformChecks} from "../lib/manualPlatformChecks.mjs";
 import {reportedPlatforms,platformReviewCounts,pendingPlatformChecks,knownPlatformAvatars,applyPlatformCheckResults,filterAvatarCards} from "../lib/searchPlatformReview.mjs";
-const PROVIDER_INFO={CuteDB:"Legacy VRCX search",CuteNative:"Native API · PC / Quest / iOS codes",PAW:"Community catalog · metadata varies",VRCWB:"WorldBalancer · metadata varies",NSVR:"Public v1 search API",NSVRWorld:"Optional world-format API · test first",AviSeek:"Platform-rich public catalog"};
+const PROVIDER_INFO={CuteDB:"Legacy VRCX search",CuteNative:"Native API · PC / Quest / iOS codes",PAW:"Community catalog · metadata varies",VRCWB:"WorldBalancer · metadata varies",NSVR:"Public v1 search API",NSVRWorld:"Optional world-format API · test first",AviSeek:"Platform-rich public catalog",AvtrZip:"OAuth API · explicit PC / Quest / iOS performance fields"};
 const PLATFORM_FIRST=["AviSeek","CuteNative"];
 const HEALTH_LABEL={working:"Responding",unavailable:"Unavailable",blocked:"Access blocked",'rate-limited':"Rate limited",cooldown:"Cooling down"};
 export default function Home(){

@@ -99,7 +99,8 @@ test('existing saved settings drop retired providers and enable the replacement'
   const r=await getSettings();
   assert.equal('KitsuneDB' in r.providerEnabled,false);
   assert.equal('VRCDB' in r.providerEnabled,false);
-  for(const name of ['avtrDB','AvtrZip','VRCove','VRCNDb'])assert.equal(name in r.providerEnabled,false);
+  for(const name of ['avtrDB','VRCove','VRCNDb'])assert.equal(name in r.providerEnabled,false);
+  assert.equal(r.providerEnabled.AvtrZip,true);
   assert.equal(r.providerEnabled.CuteNative,true);
   assert.equal(r.providerEnabled.AviSeek,true);
   assert.equal(r.lastHealth.some(x=>/KitsuneDB/i.test(x.provider)),false);
@@ -152,4 +153,35 @@ test('PAW data with a reported platform is shown, but missing fields are not gue
  assert.deepEqual(platformSetFromAny({platform:'ios'}),['iOS']);
  assert.deepEqual(platformSetFromAny({platform:'quest'}),['Android']);
  assert.deepEqual(platformSetFromAny({platform:null}),[]);
+});
+
+test('AvtrZip uses documented OAuth v3 items envelope, platform ratings and cursor pagination',async()=>{
+ const old=globalThis.fetch,oldToken=process.env.AVTR_ZIP_API_TOKEN,calls=[];
+ process.env.AVTR_ZIP_API_TOKEN='test-oauth-token';
+ try{
+  globalThis.fetch=async url=>{
+   const u=new URL(String(url));calls.push(u);
+   const page=u.searchParams.get('cursor');
+   return json({success:true,items:[{id:page?OTHER:ID,name:'AvtrZip avatar',authorName:'Creator',performance:{pc:'Good',quest:'Medium',ios:null},image:{thumb:'https://example.test/thumb.webp'}}],nextCursor:page?null:'next-page',hasMore:!page});
+  };
+  const result=await searchProviders({query:'fox',limit:150,providers:['AvtrZip']});
+  assert.equal(calls.length,2);
+  assert.equal(calls[0].pathname,'/v3/avatars/search');
+  assert.equal(calls[0].searchParams.get('q'),'fox');
+  assert.equal(calls[0].searchParams.get('limit'),'100');
+  assert.equal(calls[1].searchParams.get('cursor'),'next-page');
+  assert.equal(calls[0].searchParams.get('limit'),'100');
+  assert.deepEqual(result.avatars[0].platforms,['PC','Android']);
+  assert.equal(result.totalUnique,2);
+ }finally{globalThis.fetch=old;if(oldToken===undefined)delete process.env.AVTR_ZIP_API_TOKEN;else process.env.AVTR_ZIP_API_TOKEN=oldToken;}
+});
+
+test('AvtrZip reports missing OAuth token clearly without making a network request',async()=>{
+ const old=process.env.AVTR_ZIP_API_TOKEN;
+ delete process.env.AVTR_ZIP_API_TOKEN;
+ try{
+  const r=await searchProviders({query:'fox',providers:['AvtrZip']});
+  assert.equal(r.health[0].state,'unavailable');
+  assert.match(r.health[0].error,/AVTR_ZIP_API_TOKEN/);
+ }finally{if(old!==undefined)process.env.AVTR_ZIP_API_TOKEN=old;}
 });

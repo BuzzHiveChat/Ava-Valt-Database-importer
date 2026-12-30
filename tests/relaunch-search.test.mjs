@@ -7,7 +7,7 @@ const id=n=>`avtr_00000000-0000-0000-0000-${String(n).padStart(12,'0')}`;
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers});
 test('removed providers never trigger API requests',async()=>{
  const original=globalThis.fetch;try{globalThis.fetch=async()=>{throw Error('unexpected request')};
-  const removed=['avtrDB','AvtrZip','VRCove','VRCNDb'];
+  const removed=['avtrDB','VRCove','VRCNDb'];
   const r=await searchProviders({query:'dog',providers:removed,limit:10});
   assert.deepEqual(r.avatars,[]);assert.deepEqual(r.health,[]);assert.ok(removed.every(x=>!providerNames().includes(x)));
  }finally{globalThis.fetch=original;}
